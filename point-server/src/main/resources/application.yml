@@ -2,7 +2,7 @@ spring:
   application:
     name: point-server
   config:
-    import: nacos:point-server-dev.yml
+    import: optional:nacos:point-server-dev.yml
 
   cloud:
     sentinel:

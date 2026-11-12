@@ -1,5 +1,6 @@
 package org.huangge.gatewayservice.config;
 
+import com.alibaba.nacos.common.utils.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
@@ -32,7 +33,8 @@ public class GlobalFilterConfig implements GlobalFilter, Ordered {
     private static final String HEADER_NAME = "Authorization";
 
     private static final Set<String> WHITE_LIST = new HashSet<>(Arrays.asList(
-            "/user/login/login"
+            "/user/login/login",
+            "/ai/*" // AI 演示接口无需登录即可访问
             // 其他白名单路径
     ));
 
@@ -53,12 +55,12 @@ public class GlobalFilterConfig implements GlobalFilter, Ordered {
         // 如果当前请求中包含token令牌不为空的时候，也会继续验证Token的合法性，这样就能保证
         // Token中的用户信息被业务接口正常访问到了。而如果当token为空的时候，白名单的接口可以
         // 被网关直接转发，无需登录验证。当然被转发的接口，也无法获取到用户的token身份数据了。
-        if (this.shouldNotFilter(url)) {
-            return chain.filter(exchange);
-        }
-        if (StringUtils.isEmpty(token)) {
-            return unAuthorize(exchange);
-        }
+//        if (this.shouldNotFilter(url)) {
+//            return chain.filter(exchange);
+//        }
+//        if (StringUtils.isEmpty(token)) {
+//            return unAuthorize(exchange);
+//        }
         //验证redis中是否存在token
 //        if(!redisTemplate.hasKey("token:" +token)){
 //            return unAuthorize(exchange);
@@ -102,8 +104,7 @@ public class GlobalFilterConfig implements GlobalFilter, Ordered {
      */
     private boolean shouldNotFilter(String url) {
 
-//        return WHITE_LIST.stream().anyMatch(url::startsWith);
-        return true;
+        return WHITE_LIST.stream().anyMatch(url::startsWith);
     }
 
 }

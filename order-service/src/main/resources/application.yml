@@ -2,8 +2,7 @@ spring:
   application:
     name: order-service
   config:
-    import: nacos:order-service-dev.yml
-
+    import: optional:nacos:order-service-dev.yml  # 使用 optional 前缀
   cloud:
     sentinel:
       transport:
@@ -26,11 +25,23 @@ spring:
 feign:
   client:
     config:
-      point-server:  # 这里要跟服务名一致
+      point-server:
         connect-timeout: 5000
         read-timeout: 5000
+
 # 日志配置
 logging:
   level:
     org.huangge.pointserver: DEBUG
     com.alibaba.nacos: INFO
+
+server:
+  port: 20001
+
+# Elasticsearch 连接配置（本地默认 http://localhost:9200；ES 关闭安全认证时 username/password 留空）
+es:
+  uri: http://localhost:9200
+  username: ""
+  password: ""
+  connect-timeout: 3000
+  socket-timeout: 5000
