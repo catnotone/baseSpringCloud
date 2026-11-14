@@ -7,28 +7,11 @@ spring:
     redis:
       port: 6379
       host: localhost
-      password: 123456
-
-
-  cloud:
-    sentinel:
-      transport:
-        dashboard: localhost:8080
-        port: 8719
-    nacos:
-      discovery:
-        server-addr: localhost:8848
-      config:
-        server-addr: localhost:8848
-
-# 日志配置
+      password: infini_rag_flow
 logging:
   level:
     org.huangge.pointserver: DEBUG
     com.alibaba.nacos: INFO
-
-server:
-  port: 20002
     com.alibaba.csp.sentinel: TRACE
     com.alibaba.csp.sentinel.slots.block.flow: DEBUG
     com.alibaba.csp.sentinel.slots.block.flow.param: DEBUG
@@ -36,3 +19,6 @@ server:
     org.springframework.web.filter: DEBUG
     org.springframework.web.servlet: DEBUG
     org.springframework.web.HttpLogging: DEBUG
+
+server:
+  port: 20002

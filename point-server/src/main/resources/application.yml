@@ -20,3 +20,6 @@ logging:
   level:
     org.huangge.pointserver: DEBUG
     com.alibaba.nacos: INFO
+
+server:
+  port: 20003

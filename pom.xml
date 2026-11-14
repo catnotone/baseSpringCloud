@@ -43,6 +43,7 @@
                 <scope>import</scope>
             </dependency>
 
+
             <!-- springcloud的依赖-->
             <dependency>
                 <groupId>org.springframework.cloud</groupId>

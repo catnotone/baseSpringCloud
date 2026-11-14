@@ -3,11 +3,47 @@ spring:
     name: gateway-service
   config:
     import: optional:nacos:gateway-service-dev.yml
-#    redis:
-#      port: 6379
-#      host: localhost
-#      password: 123456
+  # Redis 连接配置：Spring Boot 3.x 前缀为 spring.data.redis
+  data:
+    redis:
+      port: 6379
+      host: localhost
+      password: infini_rag_flow
+      redisTimeout: 3600
   cloud:
+    sentinel:
+      # 启动即初始化 Sentinel，提前监听传输端口并连接 dashboard
+      eager: true
+      transport:
+        dashboard: ${SENTINEL_DASHBOARD:localhost:1111}
+        # user-service 占用默认 8719，网关固定用 8720，避免本机多实例冲突
+        port: 8720
+      # 限流规则外置到 Nacos：数据源推送即热生效，新增接口无需改代码/重启
+      # 注意：Nacos 里必须先有这两个 dataId 的配置，否则启动时拉不到（日志告警，不阻断启动）
+      datasource:
+        # 自定义 API 分组（决定“限哪些接口”）
+        gw-api-group:
+          nacos:
+            server-addr: ${NACOS_ADDR:192.168.3.2:8848}
+            data-id: gateway-service-gw-api-group.json
+            group-id: SENTINEL_GROUP
+            data-type: json
+            rule-type: gw-api-group
+        # 网关流控规则（决定“怎么限”）
+        gw-flow:
+          nacos:
+            server-addr: ${NACOS_ADDR:192.168.3.2:8848}
+            data-id: gateway-service-gw-flow.json
+            group-id: SENTINEL_GROUP
+            data-type: json
+            rule-type: gw-flow
+      # 网关限流被拦截时的统一响应（仅对 SCG 的 GatewayFlowRule 生效）
+      scg:
+        fallback:
+          mode: response
+          response-status: 429
+          response-body: '{"code":400,"message":"请求过于频繁，请稍后再试"}'
+          content-type: application/json;charset=UTF-8
     # Spring Cloud Gateway 4.3（2025.0.x）起配置前缀迁移为 spring.cloud.gateway.server.webflux
     gateway:
       server:
@@ -15,7 +51,7 @@ spring:
           globalcors:
             cors-configurations:
               '[/**]': #匹配所有请求
-               allowed-origins: "*"
+               allowed-origins: ["*"]
                allowed-methods:
                  - GET
                  - POST
@@ -47,11 +83,13 @@ spring:
               uri: lb://ai-service
               predicates:
                 - Path=/ai/**
+              filters:
+                - StripPrefix=1
     nacos:
       discovery:
-        server-addr: localhost:8848
+        server-addr: 192.168.3.2:8848
       config:
-        server-addr: localhost:8848
+        server-addr: 192.168.3.2:8848
 
     openfeign:
       client:
@@ -74,5 +112,8 @@ logging:
     com.alibaba.nacos: INFO
 
 
+# token 在 Redis 中的过期时间，对应 @Value("${config.redisTimeout}")
+
+
 server:
-  port: 20003
+  port: 8080

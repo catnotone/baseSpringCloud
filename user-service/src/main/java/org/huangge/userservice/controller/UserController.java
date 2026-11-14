@@ -1,7 +1,6 @@
 package org.huangge.userservice.controller;
 
-import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.alibaba.csp.sentinel.slots.block.BlockException;
+import jakarta.servlet.http.HttpServletRequest;
 import org.huangge.commonmodule.entity.config.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -10,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.concurrent.TimeUnit;
 
 @RestController
-@RequestMapping(value = "/login")
+@RequestMapping(value = "/user")
 public class UserController {
     @Autowired
     private RedisTemplate redisTemplate;
@@ -20,6 +19,7 @@ public class UserController {
 
         String token = JwtUtil.getToken("123456");
         redisTemplate.opsForValue().set("token:"+token, token,60, TimeUnit.MINUTES);
+        System.out.println("token:"+token);
         return token;
 
     }
@@ -41,14 +41,10 @@ public class UserController {
     }
 
     @GetMapping(value = "/RedisHoot")
-    @SentinelResource(value = "RedisHoot",blockHandler = "limitCode")
-    public String downLevel(@RequestParam(value = "id",required = false) String id, @RequestParam(value = "name",required = false) String name) {
+    public String downLevel(@RequestParam(value = "id",required = false) String id, @RequestParam(value = "name",required = false) String name,@RequestParam("shopCard") String shopCard ) {
+
         System.out.println("统计一次");
         return "热点限制情况" + id;
 
-    }
-
-    public String limitCode(String id, String name, BlockException ex) {
-        return "这就是限流";
     }
 }

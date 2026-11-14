@@ -1,0 +1,11 @@
+[
+  {
+    "apiName": "redis-hoot-api",
+    "predicateItems": [
+      {
+        "pattern": "/user/user/RedisHoot",
+        "matchStrategy": 0
+      }
+    ]
+  }
+]

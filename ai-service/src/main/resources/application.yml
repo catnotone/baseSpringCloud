@@ -1,6 +1,11 @@
 spring:
   application:
     name: ai-service
+  # 代码当前未使用 VectorStore（/ai/chat 只用 ChatClient）。
+  # 排除 Milvus 自动装配，避免启动时强连 localhost:19530 失败导致整个上下文启动中断。
+  # 后续要做 RAG 时，先确保 Milvus 已就绪，再删除下面这段即可恢复向量库装配。
+  autoconfigure:
+    exclude: org.springframework.ai.vectorstore.milvus.autoconfigure.MilvusVectorStoreAutoConfiguration
   config:
     # 本地未部署 Nacos 时使用 optional 前缀，避免启动失败
     import: optional:nacos:ai-service-dev.yml
@@ -29,8 +34,8 @@ spring:
       chat:
         options:
           # 先用 qwen-plus 验证连通性，确认后再换成你需要的模型
-          model: ${AI_MODEL:kimi-k3}
-          temperature: ${AI_TEMPERATURE:1.0}
+          model: ${AI_MODEL:qwen-plus}
+          temperature: ${AI_TEMPERATURE:0.7}
       embedding:
         options:
           # 输出维度必须与下面 Milvus 的 embedding-dimension 一致
@@ -58,6 +63,21 @@ spring:
         index-parameters: '{"nlist":1024}'
         initialize-schema: ${MILVUS_INIT_SCHEMA:true}
 
+  datasource:
+    url: jdbc:mysql://localhost:3306/ai?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    type: com.alibaba.druid.pool.DruidDataSource
+aliyun:
+  oss:
+    # 地域节点，
+    endpoint: https://oss-cn-beijing.aliyuncs.com
+    # 建议使用 RAM 用户的 AccessKey，不要用主账号
+    access-key-id: ${OSS_ACCESS_KEY_ID}
+    access-key-secret: ${OSS_ACCESS_KEY_SECRET}
+    # 你的 Bucket 名称
+    bucket-name: suzhou-huangge
 server:
   port: 20004
 

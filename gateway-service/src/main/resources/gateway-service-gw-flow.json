@@ -1,0 +1,16 @@
+[
+  {
+    "resource": "redis-hoot-api",
+    "resourceMode": 1,
+    "grade": 1,
+    "count": 1,
+    "intervalSec": 3,
+    "controlBehavior": 0,
+    "burst": 0,
+    "maxQueueingTimeoutMs": 500,
+    "paramItem": {
+      "parseStrategy": 0,
+      "matchStrategy": 0
+    }
+  }
+]
