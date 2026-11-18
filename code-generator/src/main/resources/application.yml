@@ -1,0 +1,36 @@
+server:
+  port: 20005
+
+spring:
+  application:
+    name: code-generator
+  config:
+    import: optional:nacos:code-generator-service-dev.yml
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 192.168.3.2:8848
+      config:
+        server-addr: 192.168.3.2:8848
+generator:
+  # 代码来源数据库（可以是任意需要生成代码的库）
+  datasource:
+    url: jdbc:mysql://localhost:3306/ai?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+  # 目标模块：<project-root>/<module>/src/main/java 与 src/main/resources/mapper
+  target:
+    project-root: .
+    module: order-service
+  # 目标基础包名，生成 entity/mapper/service/serviceImpl/controller 子包
+  base-package: org.huangge.orderservice
+  author: huangge
+  # 需要剔除的表前缀，多个用英文逗号分隔，例如 t_,sys_
+  table-prefix: ""
+  # 需要生成的表：可写多张，写 all 或留空表示整库
+  tables:
+    - shop
+  # 目标文件已存在时是否覆盖
+  overwrite: true
+  # 启动即生成一次（等价于命令行一次性使用）
+  auto-run: false

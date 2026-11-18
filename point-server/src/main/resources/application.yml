@@ -14,7 +14,12 @@ spring:
         server-addr: localhost:8848
       config:
         server-addr: localhost:8848
-
+  datasource:
+    url: jdbc:mysql://localhost:3306/ai?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    type: com.alibaba.druid.pool.DruidDataSource
 # 日志配置
 logging:
   level:

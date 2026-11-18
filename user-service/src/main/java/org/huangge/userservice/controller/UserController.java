@@ -1,7 +1,6 @@
 package org.huangge.userservice.controller;
 
-import jakarta.servlet.http.HttpServletRequest;
-import org.huangge.commonmodule.entity.config.JwtUtil;
+import org.huangge.common.config.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;

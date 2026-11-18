@@ -85,6 +85,12 @@ spring:
                 - Path=/ai/**
               filters:
                 - StripPrefix=1
+            - id: code-generator
+              uri: lb://code-generator
+              predicates:
+                - Path=/code/**
+              filters:
+                - StripPrefix=1
     nacos:
       discovery:
         server-addr: 192.168.3.2:8848
@@ -110,7 +116,7 @@ logging:
   level:
     org.huangge.pointserver: DEBUG
     com.alibaba.nacos: INFO
-
+    org.springframework.cloud.gateway: DEBUG
 
 # token 在 Redis 中的过期时间，对应 @Value("${config.redisTimeout}")
 

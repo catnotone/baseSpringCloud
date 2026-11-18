@@ -20,7 +20,15 @@ spring:
           default:
             connect-timeout: 5000
             read-timeout: 5000
-
+  datasource:
+    url: jdbc:mysql://localhost:3306/ai?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    type: com.alibaba.druid.pool.DruidDataSource
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
 # Feign Client配置
 feign:
   client:
@@ -33,15 +41,17 @@ feign:
 logging:
   level:
     org.huangge.pointserver: DEBUG
+    org.springframework.cloud : DEBUG
     com.alibaba.nacos: INFO
 
 server:
   port: 20001
 
-# Elasticsearch 连接配置（本地默认 http://localhost:9200；ES 关闭安全认证时 username/password 留空）
+# Elasticsearch 连接配置（docker-es01-1 映射到宿主 1200 端口，开启安全认证）
 es:
-  uri: http://localhost:9200
-  username: ""
-  password: ""
+  uri: http://localhost:1200
+  username: elastic
+  password: infini_rag_flow
   connect-timeout: 3000
   socket-timeout: 5000
+
