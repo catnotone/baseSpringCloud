@@ -59,4 +59,8 @@ public class ShopDoc implements Serializable {
     /** 更新时间 */
     @JsonProperty("update_time")
     private String updateTime;
+
+    /** 是否删除：1 已删除，2 未删除（对应 shop.is_delete，检索时只查 2） */
+    @JsonProperty("is_delete")
+    private Integer isDelete;
 }

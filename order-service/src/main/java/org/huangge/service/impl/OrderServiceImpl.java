@@ -19,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * <p>
@@ -70,5 +71,17 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         OrderRes data = dataMapper.getOrderById(id);
         BaseRes.isNull(data, "数据不存在");
         return BaseRes.Success(data);
+    }
+
+    @Override
+    public Boolean cancelOrder(String orderId) {
+       Optional<Order> order = dataMapper.getOne(new QueryWrapper<Order>().eq("order_id", orderId));
+       if (order.isPresent())
+       {
+           order.get().setPayStatus(2);
+           updateById(order.get());
+           return true;
+       }
+       return false;
     }
 }

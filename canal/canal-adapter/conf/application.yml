@@ -1,0 +1,58 @@
+#############################################
+# canal-adapter 配置 —— Kafka 消费模式
+# 用法：覆盖 canal-adapter/conf/application.yml 后重启 adapter
+#############################################
+server:
+  port: 8081
+
+spring:
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    default-property-inclusion: non_null
+
+canal.conf:
+  # [KAFKA] tcp -> kafka
+  mode: kafka
+  # [KAFKA] MQ 模式必须为 true（原 tcp 配置为 false）
+  flatMessage: true
+  batchSize: 1
+  syncBatchSize: 1000
+  # [KAFKA] -1 为无限重试；配合关闭自动提交，失败后持续重放到 ES 恢复
+  retries: -1
+  timeout: 120000
+  # 仅阿里云 canal 需要，本地填空字符串（不能为 null，否则 AdapterProcessor 会 NPE）
+  accessKey: ""
+  secretKey: ""
+
+  # [KAFKA] 消费端参数（替换掉原来的 canal.tcp.* 段）
+  consumerProperties:
+    kafka.bootstrap.servers: kafka:9092
+    # 必须关闭自动提交：只有写 ES 成功才提交 offset
+    kafka.enable.auto.commit: false
+    # 不要用 latest，位点丢失时会静默跳过数据
+    kafka.auto.offset.reset: earliest
+    kafka.request.timeout.ms: 40000
+    kafka.session.timeout.ms: 30000
+    kafka.max.poll.records: 1000
+    kafka.isolation.level: read_committed
+
+  # 用于全量 ETL / 回查的数据源（保持不变）
+  srcDataSources:
+    defaultDS:
+      url: jdbc:mysql://host.docker.internal:3306/ai?useUnicode=true&characterEncoding=UTF-8&useSSL=false&serverTimezone=Asia/Shanghai
+      username: canal
+      password: canal_123456
+
+  canalAdapters:
+    # MQ 模式下 instance = topic 名。这里沿用 shop，故无需改动
+    - instance: shop
+      groups:
+        # MQ 模式下 groupId 会作为 Kafka consumer group.id
+        - groupId: g1
+          outerAdapters:
+            - name: es8
+              hosts: http://docker-es01-1:9200
+              properties:
+                cluster.name: docker-cluster
+                security.auth: "elastic:infini_rag_flow"

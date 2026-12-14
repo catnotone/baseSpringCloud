@@ -1,5 +1,6 @@
 package org.huangge.aiservice.config;
 
+import org.huangge.aiservice.service.CancelOrderTools;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -21,9 +22,11 @@ public class ChatClientConfig {
 
     @Bean
     @ConditionalOnProperty(prefix = "spring.ai.openai", name = "api-key")
-    public ChatClient chatClient(ChatClient.Builder chatClientBuilder) {
+    public ChatClient chatClient(ChatClient.Builder chatClientBuilder,
+                                 CancelOrderTools cancelOrderTools) {
         return chatClientBuilder
                 .defaultSystem("你是一个简洁、准确的中文助手。")
+                .defaultTools(cancelOrderTools)
                 .build();
     }
 }

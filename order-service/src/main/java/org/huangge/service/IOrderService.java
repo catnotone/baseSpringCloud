@@ -45,4 +45,6 @@ public interface IOrderService extends IService<Order> {
      */
     BaseRes<OrderRes> getOrderById(Integer id);
 
+    Boolean cancelOrder(String orderId);
+
 }

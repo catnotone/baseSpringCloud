@@ -28,14 +28,13 @@ spring:
         transcription: none
     openai:
       # 阿里百炼的 OpenAI 兼容端点
-      base-url: ${AI_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode}
+      base-url: ${AI_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
       # 密钥只从环境变量读取，不要在配置文件里写死
       api-key: ${AI_API_KEY:}
       chat:
-        options:
-          # 先用 qwen-plus 验证连通性，确认后再换成你需要的模型
-          model: ${AI_MODEL:qwen-plus}
-          temperature: ${AI_TEMPERATURE:0.7}
+        # 先用 qwen-plus 验证连通性，确认后再换成你需要的模型
+        model: ${AI_MODEL:qwen-plus}
+        temperature: ${AI_TEMPERATURE:0.7}
       embedding:
         options:
           # 输出维度必须与下面 Milvus 的 embedding-dimension 一致
@@ -68,7 +67,8 @@ spring:
     username: root
     password: root
     driver-class-name: com.mysql.cj.jdbc.Driver
-    type: com.alibaba.druid.pool.DruidDataSource
+    # 未引入 Druid 依赖，使用 Boot 默认的 HikariCP；如需 Druid 请先在 pom 中加对应 starter
+    # type: com.alibaba.druid.pool.DruidDataSource
 aliyun:
   oss:
     # 地域节点，

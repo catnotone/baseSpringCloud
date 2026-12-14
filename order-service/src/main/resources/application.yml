@@ -25,7 +25,8 @@ spring:
     username: root
     password: root
     driver-class-name: com.mysql.cj.jdbc.Driver
-    type: com.alibaba.druid.pool.DruidDataSource
+    # 未引入 Druid 依赖，使用 Boot 默认的 HikariCP；如需 Druid 请先添加对应 starter
+    # type: com.alibaba.druid.pool.DruidDataSource
   jackson:
     date-format: yyyy-MM-dd HH:mm:ss
     time-zone: GMT+8
@@ -46,6 +47,14 @@ logging:
 
 server:
   port: 20001
+
+# Arthas 在线诊断：服务启动后自动 attach，WebConsole 默认 http://localhost:8563
+arthas:
+  app-name: order-service
+  telnet-port: 3658
+  http-port: 8563
+  # 本地开发保持 false；生产建议改为 true 并配置 username/password 或走 tunnel-server
+  slient-init: true
 
 # Elasticsearch 连接配置（docker-es01-1 映射到宿主 1200 端口，开启安全认证）
 es:

@@ -64,7 +64,8 @@ public class ShopEsService {
                   "up_time": {"type": "date", "format": "yyyy-MM-dd HH:mm:ss||strict_date_optional_time||epoch_millis"},
                   "down_time": {"type": "date", "format": "yyyy-MM-dd HH:mm:ss||strict_date_optional_time||epoch_millis"},
                   "create_time": {"type": "date", "format": "yyyy-MM-dd HH:mm:ss||strict_date_optional_time||epoch_millis"},
-                  "update_time": {"type": "date", "format": "yyyy-MM-dd HH:mm:ss||strict_date_optional_time||epoch_millis"}
+                  "update_time": {"type": "date", "format": "yyyy-MM-dd HH:mm:ss||strict_date_optional_time||epoch_millis"},
+                  "is_delete": {"type": "integer"}
                 }
               }
             }
@@ -80,6 +81,14 @@ public class ShopEsService {
         try {
             boolean exists = elasticsearchClient.indices().exists(e -> e.index(INDEX)).value();
             if (exists) {
+                // 老索引可能没有 is_delete 字段，这里补一次 mapping（新增字段幂等）
+                try {
+                    elasticsearchClient.indices().putMapping(mapping -> mapping
+                            .index(INDEX)
+                            .properties("is_delete", property -> property.integer(integer -> integer)));
+                } catch (Exception e) {
+                    log.warn("Elasticsearch 索引 {} 补充 is_delete 字段失败：{}", INDEX, e.getMessage());
+                }
                 log.info("Elasticsearch 索引 {} 已存在", INDEX);
                 return;
             }
@@ -142,13 +151,18 @@ public class ShopEsService {
                 request.index(INDEX)
                         .from((current - 1) * size)
                         .size(size);
-                if (StringUtils.hasText(keyword)) {
-                    request.query(query -> query.multiMatch(multiMatch -> multiMatch
-                            .query(keyword)
-                            .fields("shop_name^2", "shop_describtion")));
-                } else {
-                    request.query(query -> query.matchAll(matchAll -> matchAll));
-                }
+                request.query(query -> query.bool(bool -> {
+                    if (StringUtils.hasText(keyword)) {
+                        bool.must(must -> must.multiMatch(multiMatch -> multiMatch
+                                .query(keyword)
+                                .fields("shop_name^2", "shop_describtion")));
+                    } else {
+                        bool.must(must -> must.matchAll(matchAll -> matchAll));
+                    }
+                    // 软删除过滤：只返回 is_delete = 2（未删除）的文档
+                    bool.filter(filter -> filter.term(term -> term.field("is_delete").value(2)));
+                    return bool;
+                }));
                 request.sort(sort -> sort.field(field -> field.field("up_time").order(SortOrder.Desc)));
                 return request;
             }, ShopDoc.class);
@@ -178,6 +192,7 @@ public class ShopEsService {
                 .downTime(format(shop.getDownTime()))
                 .createTime(format(shop.getCreateTime()))
                 .updateTime(format(shop.getUpdateTime()))
+                .isDelete(shop.getIsDelete())
                 .build();
     }
 

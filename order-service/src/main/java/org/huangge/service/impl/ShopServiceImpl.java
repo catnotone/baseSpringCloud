@@ -46,17 +46,20 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
         boolean saved = this.save(entity);
         if (saved) {
             // 新增成功后同步写入 ES 文档
-            shopEsService.index(entity);
+//            shopEsService.index(entity);
         }
         return saved;
     }
 
     @Override
     public Boolean deleteShopById(String shopId) {
+        // shop 使用 MyBatis-Plus 逻辑删除：removeById 实际执行 UPDATE shop SET is_delete = 1
         boolean removed = this.removeById(shopId);
         if (removed) {
-            // 删除成功后同步删除 ES 文档
-            shopEsService.delete(shopId);
+            // ES 文档不再由应用层硬删除：软删除产生的 UPDATE 事件会由 canal adapter 同步为
+            // ES 文档里 is_delete = 1，searchShop 只查 is_delete = 2，从而过滤掉已删除商品。
+            // （若此处硬删除，canal 随后又会把该行重新 upsert 回来，产生无意义的反复写入）
+//            shopEsService.delete(shopId);
         }
         return removed;
     }

@@ -19,7 +19,8 @@ spring:
     username: root
     password: root
     driver-class-name: com.mysql.cj.jdbc.Driver
-    type: com.alibaba.druid.pool.DruidDataSource
+    # 未引入 Druid 依赖，使用 Boot 默认的 HikariCP；如需 Druid 请先添加对应 starter
+    # type: com.alibaba.druid.pool.DruidDataSource
 # 日志配置
 logging:
   level:

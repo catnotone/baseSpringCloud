@@ -1,0 +1,20 @@
+#############################################
+# shop 表 -> ES shop 索引 映射（canal-adapter es8 插件）
+# Kafka 模式下：destination 必须与 application.yml 的 instance（= topic 名）一致
+# 本文件同步规则本身无需改动，保留原有全部配置与踩坑注释
+#############################################
+dataSourceKey: defaultDS
+destination: shop
+groupId: g1
+
+esMapping:
+  _index: shop
+  _id: shop_id
+  upsert: true
+  # 注意（canal-adapter 1.1.8 的坑）：
+  # 1) FROM 必须带表别名，且列名必须用该别名前缀（a.xxx）。否则 SchemaItem.mainTable.alias 为 null，
+  #    UPDATE 事件走 singleTableSimpleFiledUpdate 时取不到主键值，会在 ES8xTemplate.append4Update
+  #    抛 NullPointerException，事件被 ACK 但 ES 没有更新——表现为"软删除没同步"。
+  # 2) 不要写 DATE_FORMAT(...) 之类的函数，保持所有列都是普通列（allFieldsSimple）。
+  sql: "SELECT a.shop_id, a.shop_name, a.shop_describtion, a.shop_price, a.shop_inventory, a.up_time, a.down_time, a.create_time, a.update_time, a.is_delete FROM shop a"
+  commitBatch: 3000

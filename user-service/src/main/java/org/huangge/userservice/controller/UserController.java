@@ -17,7 +17,7 @@ public class UserController {
     public String login() {
 
         String token = JwtUtil.getToken("123456");
-        redisTemplate.opsForValue().set("token:"+token, token,60, TimeUnit.MINUTES);
+        redisTemplate.opsForValue().set("token:"+token, token,1440, TimeUnit.MINUTES);
         System.out.println("token:"+token);
         return token;
 

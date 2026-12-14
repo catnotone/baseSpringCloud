@@ -1,0 +1,1 @@
+{"clientDatas":[{"clientIdentity":{"clientId":1001,"destination":"shop","filter":""},"cursor":{"identity":{"slaveId":-1,"sourceAddress":{"address":"host.docker.internal","port":3306}},"postion":{"gtid":"","included":false,"journalName":"DESKTOP-84D30SG-bin.000002","position":37111,"serverId":1,"timestamp":1796978456000}}}],"destination":"shop"}

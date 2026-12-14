@@ -26,19 +26,20 @@
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-        <!-- 版本统一在此处管理 -->
-        <spring-boot.version>3.5.6</spring-boot.version>
-        <spring-cloud.version>2025.0.3</spring-cloud.version>
-        <spring-cloud-alibaba.version>2025.0.0.0</spring-cloud-alibaba.version>
-        <spring-ai.version>1.1.8</spring-ai.version>
-        <mybatis-plus.version>3.5.6</mybatis-plus.version>
+        <!-- 版本统一在此处管理（Boot 4.x 必须配 Spring Cloud 2025.1.x + Alibaba 2025.1.x） -->
+        <spring-boot.version>4.0.7</spring-boot.version>
+        <spring-cloud.version>2025.1.2</spring-cloud.version>
+        <spring-cloud-alibaba.version>2025.1.0.0</spring-cloud-alibaba.version>
+        <spring-ai.version>2.0.1</spring-ai.version>
+        <mybatis-plus.version>3.5.15</mybatis-plus.version>
+        <arthas.version>4.3.6</arthas.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
             <dependency>
                 <groupId>com.baomidou</groupId>
-                <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+                <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
                 <version>${mybatis-plus.version}</version>
             </dependency>
             <!-- 代码生成器（与 MP starter 版本保持一致） -->
@@ -87,6 +88,13 @@
                 <version>${spring-ai.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+
+            <!-- Arthas 在线诊断（starter 版本统一在此处管理） -->
+            <dependency>
+                <groupId>com.taobao.arthas</groupId>
+                <artifactId>arthas-spring-boot-starter</artifactId>
+                <version>${arthas.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

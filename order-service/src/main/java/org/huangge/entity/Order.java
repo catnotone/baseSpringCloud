@@ -60,7 +60,7 @@ public class Order implements Serializable {
     private String payTime;
 
     /**
-     * 支付状态 1：待支付 2：已支付 3：已过期 
+     * 支付状态 1：待支付 2：已支付 3：已过期 4.已取消
      */
     @TableField("pay_status")
     @QueryMethodWrapper(method = QueryType.IN, value = "pay_status")
