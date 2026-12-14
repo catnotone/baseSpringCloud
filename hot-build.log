@@ -1,0 +1,73 @@
+﻿[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] spring-cloud                                                       [pom]
+[INFO] common-module                                                      [jar]
+[INFO] user-service                                                       [jar]
+[INFO] 
+[INFO] ----------------------< org.huangge:spring-cloud >----------------------
+[INFO] Building spring-cloud 1.0-SNAPSHOT                                 [1/3]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] ---------------------< org.huangge:common-module >----------------------
+[INFO] Building common-module 0.0.1-SNAPSHOT                              [2/3]
+[INFO]   from common-module\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ common-module ---
+[INFO] skip non existing resourceDirectory G:\project\nacos\baseSpringCloud\common-module\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ common-module ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ common-module ---
+[INFO] skip non existing resourceDirectory G:\project\nacos\baseSpringCloud\common-module\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ common-module ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ common-module ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ common-module ---
+[INFO] 
+[INFO] ----------------------< org.huangge:user-service >----------------------
+[INFO] Building user-service 0.0.1-SNAPSHOT                               [3/3]
+[INFO]   from user-service\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ user-service ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ user-service ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 3 source files with javac [debug release 17] to target\classes
+[INFO] /G:/project/nacos/baseSpringCloud/user-service/src/main/java/org/huangge/userservice/controller/UserController.java: G:\project\nacos\baseSpringCloud\user-service\src\main\java\org\huangge\userservice\controller\UserController.javaʹ����δ�����򲻰�ȫ�Ĳ�����
+[INFO] /G:/project/nacos/baseSpringCloud/user-service/src/main/java/org/huangge/userservice/controller/UserController.java: �й���ϸ��Ϣ, ��ʹ�� -Xlint:unchecked ���±��롣
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ user-service ---
+[INFO] skip non existing resourceDirectory G:\project\nacos\baseSpringCloud\user-service\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ user-service ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug release 17] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ user-service ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ user-service ---
+[INFO] Building jar: G:\project\nacos\baseSpringCloud\user-service\target\user-service-0.0.1-SNAPSHOT.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary:
+[INFO] 
+[INFO] spring-cloud 1.0-SNAPSHOT .......................... SUCCESS [  0.003 s]
+[INFO] common-module 0.0.1-SNAPSHOT ....................... SUCCESS [  2.773 s]
+[INFO] user-service 0.0.1-SNAPSHOT ........................ SUCCESS [  6.406 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  9.975 s
+[INFO] Finished at: 2026-11-13T19:16:11+08:00
+[INFO] ------------------------------------------------------------------------

@@ -1,0 +1,11 @@
+﻿[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.256 s
+[INFO] Finished at: 2026-11-13T11:44:30+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Illegal char <*> at index 34: C:\Users\hfw\.m2\repository\mysql\*,com.alibaba\druid,com.zaxxer\*,com.alibaba-druid,com.zaxxer.pom.lastUpdated
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.

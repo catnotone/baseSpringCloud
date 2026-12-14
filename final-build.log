@@ -1,0 +1,22 @@
+﻿[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] spring-cloud                                                       [pom]
+[INFO] common-module                                                      [jar]
+[INFO] user-service                                                       [jar]
+[INFO] 
+[INFO] ----------------------< org.huangge:spring-cloud >----------------------
+[INFO] Building spring-cloud 1.0-SNAPSHOT                                 [1/3]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] ---------------------< org.huangge:common-module >----------------------
+[INFO] Building common-module 0.0.1-SNAPSHOT                              [2/3]
+[INFO]   from common-module\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ common-module ---
+[INFO] skip non existing resourceDirectory G:\project\nacos\baseSpringCloud\common-module\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ common-module ---

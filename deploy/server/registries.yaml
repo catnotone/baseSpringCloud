@@ -1,0 +1,19 @@
+# k3s 私有仓库配置：/etc/rancher/k3s/registries.yaml
+# 必须在安装 k3s 之前放好；已经装了就改完后执行 systemctl restart k3s
+# 部署脚本会把 __SERVER_IP__ 替换成服务器 IP
+
+mirrors:
+  # docker.io 在国内直连不通，走镜像加速站（两个互为备份，按顺序尝试）
+  docker.io:
+    endpoint:
+      - "https://docker.1ms.run"
+      - "https://docker.m.daocloud.io"
+  # GitLab 自带镜像仓库，走 HTTP
+  "__SERVER_IP__:5055":
+    endpoint:
+      - "http://__SERVER_IP__:5055"
+
+configs:
+  "__SERVER_IP__:5055":
+    tls:
+      insecure_skip_verify: true

@@ -1,0 +1,73 @@
+# 业务服务依赖的中间件，用 Docker Compose 跑在服务器宿主机上
+# 文件位置：/opt/middleware/docker-compose.yml，和 .env 放在同一目录
+# 启动：docker compose up -d
+#
+# 端口和账号与项目 application.yml 里现有的保持一致：
+#   MySQL   3306  root / MYSQL_ROOT_PASSWORD   库名 ai
+#   Redis   6379  密码 REDIS_PASSWORD
+#   Nacos   8848  无鉴权（和现有配置一致，仅内网使用）
+#   ES      1200  elastic / ES_PASSWORD
+
+services:
+  mysql:
+    image: mysql:8.0.46
+    container_name: mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD}"
+      MYSQL_DATABASE: ai
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./data/mysql:/var/lib/mysql
+    mem_limit: 1g
+
+  redis:
+    image: redis:7.4.12-alpine
+    container_name: redis
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./data/redis:/data
+    mem_limit: 256m
+
+  nacos:
+    image: nacos/nacos-server:v2.5.5
+    container_name: nacos
+    restart: unless-stopped
+    environment:
+      MODE: standalone
+      PREFER_HOST_MODE: hostname
+      NACOS_AUTH_ENABLE: "false"
+      JVM_XMS: 512m
+      JVM_XMX: 512m
+      JVM_XMN: 256m
+      TZ: Asia/Shanghai
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+    volumes:
+      - ./data/nacos:/home/nacos/data
+    mem_limit: 1200m
+
+  elasticsearch:
+    image: elasticsearch:8.19.26
+    container_name: elasticsearch
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "true"
+      ELASTIC_PASSWORD: "${ES_PASSWORD}"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+      TZ: Asia/Shanghai
+    ports:
+      - "1200:9200"
+    volumes:
+      - ./data/es:/usr/share/elasticsearch/data
+    mem_limit: 1500m

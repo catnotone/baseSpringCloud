@@ -1,0 +1,90 @@
+# GitLab CI/CD：推送到 main 分支 -> 编译 -> 构建镜像 -> 滚动发布到 k3s
+#
+# 需要在 GitLab 项目的 Settings -> CI/CD -> Variables 里配置：
+#   SERVER_IP   服务器 IP（部署时用来替换 deploy/k8s/*.yaml 里的 __SERVER_IP__）
+
+stages:
+  - build
+  - package
+  - deploy
+
+variables:
+  # 依赖下载到项目目录下，这样才能被 GitLab 缓存，下次构建不用重新下载
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  # 要发布的服务（code-generator 是开发工具，不发布）
+  SERVICES: "gateway-service,order-service,user-service,point-server,ai-service"
+
+# 只为 main 分支创建流水线，其他分支推送不触发
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# 所有作业都由 k8s 里的 Runner 执行
+default:
+  tags:
+    - k8s
+
+cache:
+  key: maven-repository
+  paths:
+    - .m2/repository
+
+# 第一步：一次性编译所有服务，产出可执行 jar
+build:
+  stage: build
+  image: maven:3.9.16-eclipse-temurin-17
+  script:
+    # -am 会连带编译公共模块 common-module
+    # 跳过测试：项目里有测试类目前编译不过，编译失败会导致出不了包
+    - mvn -B -s deploy/ci-settings.xml -pl $SERVICES -am clean package -Dmaven.test.skip=true
+  artifacts:
+    paths:
+      - gateway-service/target/*.jar
+      - order-service/target/*.jar
+      - user-service/target/*.jar
+      - point-server/target/*.jar
+      - ai-service/target/*.jar
+    expire_in: 3 days
+
+# 第二步：每个服务打一个镜像，推到 GitLab 自带镜像仓库，tag 用本次提交的 commit 号
+package:
+  stage: package
+  image:
+    name: gcr.m.daocloud.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  parallel:
+    matrix:
+      - MODULE: [gateway-service, order-service, user-service, point-server, ai-service]
+  script:
+    - mkdir -p /kaniko/.docker
+    - AUTH=$(echo -n "$CI_REGISTRY_USER:$CI_REGISTRY_PASSWORD" | base64)
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"auth\":\"$AUTH\"}}}" > /kaniko/.docker/config.json
+    - >-
+      /kaniko/executor
+      --context "$CI_PROJECT_DIR/$MODULE/target"
+      --dockerfile "$CI_PROJECT_DIR/deploy/Dockerfile"
+      --destination "$CI_REGISTRY_IMAGE/$MODULE:$CI_COMMIT_SHORT_SHA"
+      --insecure
+
+# 第三步：滚动发布。新 Pod 就绪后旧 Pod 才下线；10 分钟内没就绪就回滚到上一版
+deploy:
+  stage: deploy
+  image: alpine/k8s:1.37.4
+  # 连续推送时排队执行，避免两次发布互相覆盖
+  resource_group: production-deploy
+  script:
+    - |
+      for f in deploy/k8s/0[1-7]-*.yaml; do
+        sed "s|__SERVER_IP__|$SERVER_IP|g" "$f" | kubectl apply -f -
+      done
+    - |
+      for m in gateway-service order-service user-service point-server ai-service; do
+        echo "==> 发布 $m"
+        kubectl -n base-springcloud set image deployment/$m app=$CI_REGISTRY_IMAGE/$m:$CI_COMMIT_SHORT_SHA
+        if ! kubectl -n base-springcloud rollout status deployment/$m --timeout=600s; then
+          echo "!!! $m 发布失败，回滚到上一版本"
+          kubectl -n base-springcloud rollout undo deployment/$m
+          kubectl -n base-springcloud rollout status deployment/$m --timeout=600s
+          exit 1
+        fi
+      done

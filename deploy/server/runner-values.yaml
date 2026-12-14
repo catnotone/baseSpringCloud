@@ -1,0 +1,33 @@
+# GitLab Runner 的 Helm values
+# 安装：helm install gitlab-runner gitlab/gitlab-runner -n gitlab-runner --create-namespace -f runner-values.yaml
+#
+# runnerToken 的获取位置：
+#   GitLab 后台 -> Admin Area -> CI/CD -> Runners -> New instance runner
+#   创建后会得到一个 glrt- 开头的令牌（只显示一次），填到下面
+
+gitlabUrl: "http://__SERVER_IP__:8929"
+runnerToken: "glrt-REPLACE_WITH_YOUR_RUNNER_TOKEN"
+
+rbac:
+  create: true
+
+# 同时运行的作业数。服务器只有 15G 内存，并发太高会把内存打满
+concurrent: 2
+
+runners:
+  # 只运行带 k8s 标签的作业
+  tags: "k8s"
+  runUntagged: false
+  config: |
+    [[runners]]
+      [runners.kubernetes]
+        namespace = "base-springcloud"
+        service_account = "gitlab-deployer"
+        cpu_limit = "6"
+        cpu_request = "1"
+        memory_limit = "4Gi"
+        memory_request = "1Gi"
+        service_cpu_limit = "1"
+        service_memory_limit = "1Gi"
+        helper_cpu_limit = "1"
+        helper_memory_limit = "512Mi"

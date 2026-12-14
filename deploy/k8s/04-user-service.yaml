@@ -1,0 +1,108 @@
+# user-service
+# 零停机发布的关键设置：
+#   maxUnavailable: 0 + maxSurge: 1  先起 1 个新 Pod，旧 Pod 全程保留
+#   readinessProbe                   新 Pod 端口可访问（Spring Boot 启动完成）才接流量
+#   minReadySeconds: 15              就绪后再稳定 15 秒才开始下线旧 Pod
+#   preStop                          先从 Nacos 注销自己，再等 15 秒，最后才停止进程
+#
+# 探针目前用 tcpSocket（项目没有引入 actuator）。要换成真正的健康检查，见文档第 12 节。
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-service
+  namespace: base-springcloud
+  labels:
+    app: user-service
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  minReadySeconds: 15
+  progressDeadlineSeconds: 600
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: user-service
+  template:
+    metadata:
+      labels:
+        app: user-service
+    spec:
+      # preStop 15 秒 + 优雅停机最长 20 秒 + 余量
+      terminationGracePeriodSeconds: 60
+      imagePullSecrets:
+        - name: gitlab-registry
+      containers:
+        - name: app
+          # 这里的 tag 只是初始值，CI 每次发布用 kubectl set image 改成 commit 号
+          image: __SERVER_IP__:5055/root/basespringcloud/user-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 20002
+          envFrom:
+            - configMapRef:
+                name: app-config
+            - secretRef:
+                name: app-secret
+          env:
+            - name: SERVICE_NAME
+              value: user-service
+            - name: APP_PORT
+              value: "20002"
+            - name: JAVA_OPTS
+              value: "-Xmx560m -XX:+UseG1GC -Dfile.encoding=UTF-8"
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+          # Spring Boot + Nacos 启动较慢，最多给 3 分钟
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                  - sh
+                  - -c
+                  - 'curl -s -m 5 -X DELETE "http://$NACOS_ADDR/nacos/v1/ns/instance?serviceName=$SERVICE_NAME&ip=$POD_IP&port=$APP_PORT" || true; sleep 15'
+          resources:
+            requests:
+              cpu: 200m
+              memory: 640Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+---
+# 供集群内通过服务名访问，也方便 kubectl port-forward 调试
+# 网关到各服务的调用走的是 Nacos 注册表（lb://服务名），不经过这个 Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-service
+  namespace: base-springcloud
+  labels:
+    app: user-service
+spec:
+  selector:
+    app: user-service
+  ports:
+    - name: http
+      port: 20002
+      targetPort: 20002

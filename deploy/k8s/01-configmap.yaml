@@ -1,0 +1,35 @@
+# 所有业务服务共用的非敏感配置
+# 通过环境变量覆盖 application.yml 里写死的 localhost / 192.168.3.2
+# 密码类配置不在这里，在手工创建的 Secret app-secret 里
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: base-springcloud
+data:
+  TZ: "Asia/Shanghai"
+
+  # 注册中心 + 配置中心（gateway 的 Sentinel 规则也从这里读）
+  NACOS_ADDR: "__SERVER_IP__:8848"
+  SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: "__SERVER_IP__:8848"
+  SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: "__SERVER_IP__:8848"
+
+  # MySQL
+  SPRING_DATASOURCE_URL: "jdbc:mysql://__SERVER_IP__:3306/ai?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true"
+  SPRING_DATASOURCE_USERNAME: "root"
+
+  # Redis
+  SPRING_DATA_REDIS_HOST: "__SERVER_IP__"
+  SPRING_DATA_REDIS_PORT: "6379"
+
+  # Elasticsearch（宿主机 1200 端口映射到容器 9200）
+  ES_URI: "http://__SERVER_IP__:1200"
+  ES_USERNAME: "elastic"
+
+  # 收到 SIGTERM 后不再接新请求，等在途请求处理完再退出
+  SERVER_SHUTDOWN: "graceful"
+  SPRING_LIFECYCLE_TIMEOUT_PER_SHUTDOWN_PHASE: "20s"
+
+  # 网关本地缓存 Nacos 实例列表的时间。默认 35 秒，改短后旧 Pod 下线时最多 5 秒内刷新
+  SPRING_CLOUD_LOADBALANCER_CACHE_TTL: "5s"
