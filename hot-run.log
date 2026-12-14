@@ -1,7 +1,0 @@
-﻿java.exe : user-service\target\user-service-0.0.1-SNAPSHOT.jar��û�����嵥����
-所在位置 行:15 字符: 1846
-+ ... k-17.0.12'; & "$env:JAVA_HOME\bin\java.exe" -jar 'user-service\target ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (user-service\ta...ar��û�����嵥����:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
